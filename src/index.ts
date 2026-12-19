@@ -151,7 +151,7 @@ export function ulvaneActionProvider(options: UlvaneOptions = {}) {
     {
       name: "ulvane_token_risk",
       description:
-        "Check whether a Base token is a hand-verified real token, a symbol impersonator (scam clone), or simply unvetted, plus neutral facts read from the contract (ownership, upgradeable proxy, mint/pause/blacklist functions) and from published token lists (including lookalike symbols). Call before buying an unfamiliar token. Costs $0.01 USDC via x402.",
+        "Check whether a Base token is a hand-verified real token, a symbol impersonator (scam clone), or simply unvetted, plus neutral facts read from the contract (ownership, upgradeable proxy, mint/pause/blacklist functions) and from published token lists (including lookalike symbols), plus a simulated buy-then-sell on the token's Uniswap v3 pool to catch honeypots (a failed sell is a strong warning, not proof; tokens without a Uniswap v3 pool are not simulated). Call before buying an unfamiliar token. Costs $0.01 USDC via x402.",
       schema: z.object({ address: addressSchema("token") }),
       invoke: (wp: WalletProvider, args: { address: string }) => paid(wp, `/api/token/${args.address}/risk`, 0.01),
     },
@@ -184,7 +184,7 @@ export function ulvaneActionProvider(options: UlvaneOptions = {}) {
     {
       name: "ulvane_pre_trade_gate",
       description:
-        "Combined pre-trade check: token risk + top 3 traders, plus an optional wallet risk check, returned as one clear/caution/avoid verdict. Cheaper than the three separate calls. Costs $0.05 USDC via x402.",
+        "Combined pre-trade check: token risk (including the sell simulation) + top 3 traders, plus an optional wallet risk check, returned as one clear/caution/avoid verdict; a failed simulated sell makes it avoid. Cheaper than the three separate calls. Costs $0.05 USDC via x402.",
       schema: z.object({ address: addressSchema("token"), wallet: addressSchema("wallet").optional() }),
       invoke: (wp: WalletProvider, args: { address: string; wallet?: string }) =>
         paid(wp, `/api/token/${args.address}/pre-trade-gate${args.wallet ? `?wallet=${args.wallet}` : ""}`, 0.05),
